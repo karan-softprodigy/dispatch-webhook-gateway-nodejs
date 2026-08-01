@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispatch — Webhook Delivery Gateway</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="logo-mark">D</span>
+        <span class="brand-name">Dispatch</span>
+        <span class="brand-tagline">Webhook Delivery &amp; Event Gateway</span>
+      </div>
+      <div class="connection-status" id="connectionStatus">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Connecting…</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stats-row" id="statsRow">
+        <div class="stat-card">
+          <p class="stat-label">Events (recent)</p>
+          <p class="stat-value" id="statEvents">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Active subscriptions</p>
+          <p class="stat-value" id="statSubscriptions">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Pending / retrying</p>
+          <p class="stat-value stat-amber" id="statPending">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Dead-lettered</p>
+          <p class="stat-value stat-rose" id="statDeadLetter">—</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Simulate an event</h2>
+          <p class="panel-subtitle">Fires a sample event at every matching subscription — no external tools needed.</p>
+        </div>
+        <form id="simulateForm" class="simulate-form">
+          <select id="simulateType" name="type">
+            <option value="order.created">order.created</option>
+            <option value="user.signup">user.signup</option>
+            <option value="invoice.paid">invoice.paid</option>
+            <option value="invoice.payment_failed">invoice.payment_failed</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Send event</button>
+          <span class="form-feedback" id="simulateFeedback"></span>
+        </form>
+      </section>
+
+      <div class="two-column">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Subscriptions</h2>
+            <button class="btn btn-secondary btn-sm" id="newSubscriptionBtn">+ New</button>
+          </div>
+          <form id="newSubscriptionForm" class="stacked-form hidden">
+            <input name="name" placeholder="Name" required />
+            <input name="targetUrl" placeholder="https://your-endpoint.example.com/webhooks" required />
+            <input name="eventTypes" placeholder="order.created, user.signup" required />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Create</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancelSubscriptionBtn">Cancel</button>
+            </div>
+          </form>
+          <div id="subscriptionsList" class="list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Live event feed</h2>
+            <span class="panel-subtitle" id="feedCount">0 events</span>
+          </div>
+          <div id="eventFeed" class="feed"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Deliveries</h2>
+          <div class="filter-row">
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="retrying">Retrying</option>
+              <option value="success">Success</option>
+              <option value="dead_letter">Dead letter</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="refreshDeliveriesBtn">Refresh</button>
+          </div>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Subscription</th>
+              <th>Event</th>
+              <th>Status</th>
+              <th>Attempts</th>
+              <th>Last result</th>
+              <th>Next attempt</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="deliveriesBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script type="module" src="/dashboard.js"></script>
+  </body>
+</html>

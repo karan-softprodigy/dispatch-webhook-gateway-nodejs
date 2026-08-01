@@ -1,0 +1,60 @@
+### Health check
+GET http://localhost:4000/api/health
+
+### Readiness check
+GET http://localhost:4000/api/ready
+
+### List subscriptions (a demo one is seeded automatically on first run)
+GET http://localhost:4000/api/subscriptions
+
+### Create a subscription pointed at the built-in mock receiver
+# Adjust failRate/latencyMs to see retries and the circuit breaker in action.
+POST http://localhost:4000/api/subscriptions
+Content-Type: application/json
+
+{
+  "name": "Flaky test endpoint",
+  "targetUrl": "http://localhost:4000/mock-receiver?failRate=0.5&latencyMs=200",
+  "eventTypes": ["order.created", "user.signup"]
+}
+
+### Send an event — fans out to every matching active subscription
+POST http://localhost:4000/api/events
+Content-Type: application/json
+
+{
+  "type": "order.created",
+  "payload": { "orderId": "ord_123", "total": 42.5 }
+}
+
+### Send the same event again with an idempotency key — sending it twice
+# with the same key returns the original event instead of creating a duplicate.
+POST http://localhost:4000/api/events
+Content-Type: application/json
+Idempotency-Key: demo-key-001
+
+{
+  "type": "order.created",
+  "payload": { "orderId": "ord_124", "total": 19.99 }
+}
+
+### List recent events
+GET http://localhost:4000/api/events?limit=10
+
+### List deliveries, optionally filtered by status
+GET http://localhost:4000/api/deliveries?status=retrying&limit=20
+
+### Manually replay a delivery (paste an id from the list above)
+POST http://localhost:4000/api/deliveries/PASTE_DELIVERY_ID_HERE/replay
+
+### Pause a subscription
+PATCH http://localhost:4000/api/subscriptions/PASTE_SUBSCRIPTION_ID_HERE
+Content-Type: application/json
+
+{
+  "status": "paused"
+}
+
+### Live event/delivery stream (open in a browser, not a REST client —
+# it's a long-lived Server-Sent Events connection)
+GET http://localhost:4000/api/stream
